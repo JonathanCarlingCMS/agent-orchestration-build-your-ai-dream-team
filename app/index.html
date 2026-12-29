@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Pulse</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <h1>Project Pulse</h1>
+      <p>A quick look at what the team is working on, who owns it, and how it is going.</p>
+    </header>
+    <section class="dashboard-summary" id="summary" aria-label="Status summary" hidden></section>
+    <p class="dashboard-message" id="message" role="status">Loading projects…</p>
+    <ul class="project-grid" id="project-grid"></ul>
+  </main>
+
+  <script>
+    (function () {
+      var NOT_PROVIDED = 'Not provided';
+      var grid = document.getElementById('project-grid');
+      var message = document.getElementById('message');
+      var summary = document.getElementById('summary');
+
+      function modifier(value) {
+        return String(value).trim().toLowerCase().replace(/\s+/g, '-');
+      }
+
+      function valueOrFallback(value) {
+        if (value === undefined || value === null || String(value).trim() === '') {
+          return NOT_PROVIDED;
+        }
+        return String(value);
+      }
+
+      function badgeClass(base, value, known) {
+        var mod = typeof value === 'string' ? modifier(value) : '';
+        return base + ' ' + base + '--' + (known.indexOf(mod) !== -1 ? mod : 'unknown');
+      }
+
+      function showMessage(text) {
+        message.textContent = text;
+        message.hidden = false;
+      }
+
+      function labeled(tag, className, label, value) {
+        var el = document.createElement(tag);
+        el.className = className;
+        el.textContent = label + ': ' + value;
+        return el;
+      }
+
+      var STATUSES = ['on-track', 'at-risk', 'blocked', 'completed'];
+      var PRIORITIES = ['high', 'medium', 'low'];
+
+      function renderCard(project) {
+        var item = document.createElement('li');
+        var card = document.createElement('article');
+        card.className = 'project-card';
+
+        var header = document.createElement('div');
+        header.className = 'project-card__header';
+
+        var name = document.createElement('h2');
+        name.className = 'project-name';
+        name.textContent = valueOrFallback(project.name);
+        header.appendChild(name);
+
+        var status = document.createElement('span');
+        status.className = badgeClass('status-badge', project.status, STATUSES);
+        status.textContent = 'Status: ' + valueOrFallback(project.status);
+        header.appendChild(status);
+        card.appendChild(header);
+
+        card.appendChild(labeled('p', 'project-owner', 'Owner', valueOrFallback(project.owner)));
+
+        if (project.summary) {
+          var sum = document.createElement('p');
+          sum.className = 'project-summary';
+          sum.textContent = String(project.summary);
+          card.appendChild(sum);
+        }
+
+        card.appendChild(labeled('p', 'project-activity', 'Recent activity', valueOrFallback(project.recentActivity)));
+
+        var priority = document.createElement('span');
+        priority.className = badgeClass('priority-badge', project.priority, PRIORITIES);
+        priority.textContent = 'Priority: ' + valueOrFallback(project.priority);
+        card.appendChild(priority);
+
+        item.appendChild(card);
+        return item;
+      }
+
+      function renderSummary(projects) {
+        var counts = {};
+        projects.forEach(function (p) {
+          var key = valueOrFallback(p && p.status);
+          counts[key] = (counts[key] || 0) + 1;
+        });
+        summary.textContent = '';
+        Object.keys(counts).forEach(function (key) {
+          var span = document.createElement('span');
+          span.textContent = key + ': ' + counts[key];
+          summary.appendChild(span);
+          summary.appendChild(document.createTextNode(' '));
+        });
+        summary.hidden = false;
+      }
+
+      fetch('project-data.json', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error('"projects" must be an array');
+          }
+          if (data.projects.length === 0) {
+            showMessage('No projects to show yet. Add projects to project-data.json.');
+            return;
+          }
+          data.projects.forEach(function (project) {
+            grid.appendChild(renderCard(project || {}));
+          });
+          renderSummary(data.projects);
+          message.hidden = true;
+        })
+        .catch(function (error) {
+          showMessage('Could not load project data (' + error.message + '). ' +
+            'Start the dashboard with the "Run Project Pulse Dashboard" launch configuration instead of opening the file directly.');
+        });
+    })();
+  </script>
+</body>
+</html>

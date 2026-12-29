@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Docs Revamp",
+      "owner": "Priya Shah",
+      "status": "On Track",
+      "recentActivity": "Published the new getting-started guide yesterday.",
+      "priority": "Medium",
+      "summary": "Rewriting contributor docs so new teammates can set up in under 15 minutes."
+    },
+    {
+      "name": "Mobile App Beta",
+      "owner": "Carlos Rivera",
+      "status": "At Risk",
+      "recentActivity": "Two beta testers reported login crashes on Android.",
+      "priority": "High",
+      "summary": "Beta release for iOS and Android; the login issue may delay the launch date."
+    },
+    {
+      "name": "Billing Migration",
+      "owner": "Aisha Okafor",
+      "status": "Blocked",
+      "recentActivity": "Waiting on vendor API credentials since Monday.",
+      "priority": "High",
+      "summary": "Moving invoices to the new billing provider."
+    },
+    {
+      "name": "Design System v2",
+      "owner": "Mona Lee",
+      "status": "Completed",
+      "recentActivity": "Final components merged and release notes shared.",
+      "priority": "Low",
+      "summary": "Shared buttons, forms and typography are now available to every team."
+    },
+    {
+      "name": "Onboarding Survey",
+      "owner": "Tom Becker",
+      "status": "On Track",
+      "recentActivity": "Collected 42 responses in the first week."
+      ,
+      "priority": "Low"
+    }
+  ]
+}
